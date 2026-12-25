@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "fake-site-spotter"
 version = "0.1.0"
-description = "Finds website names that imitate a known company, minutes after they get a certificate"
+description = "Finds website names that imitate a known company, seconds after they get a certificate"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
