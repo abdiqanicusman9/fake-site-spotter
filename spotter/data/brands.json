@@ -14,7 +14,7 @@
   {"name": "USPS", "words": ["usps"], "real": ["usps.com", "usps.gov"]},
   {"name": "Royal Mail", "words": ["royalmail"], "real": ["royalmail.com"]},
   {"name": "Evri", "words": ["evri"], "real": ["evri.com"]},
-  {"name": "Canada Post", "words": ["canadapost", "postescanada"], "real": ["canadapost.ca", "postescanada.ca"]},
+  {"name": "Canada Post", "words": ["canadapost", "postescanada"], "real": ["canadapost-postescanada.ca", "canadapost.ca", "postescanada-canadapost.ca", "postescanada.ca"]},
   {"name": "Australia Post", "words": ["auspost"], "real": ["auspost.com.au"]},
   {"name": "Correos", "words": ["correos"], "real": ["correos.cl", "correos.com", "correos.es", "correos.go.cr"], "common": true},
   {"name": "La Poste", "words": ["laposte"], "real": ["laposte.fr", "laposte.net", "laposte.org"]},

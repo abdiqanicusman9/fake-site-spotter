@@ -56,13 +56,19 @@ def check(args: argparse.Namespace) -> int:
 def live(args: argparse.Namespace) -> int:
     watch = Watch(load(args.brands))
     meter = ct.Meter(args.max_mb)
-    logs = ct.logs_for(time.time(), json.loads(ct.get(ct.LIST, meter)), meter)
-    note("Reading " + ", ".join(log.url.split("/")[2] for log in logs) + f" for {len(watch.spotter.brands)} brands. Ctrl+C stops.")
+
+    def choose() -> list[ct.Log]:
+        logs = ct.logs_for(time.time(), json.loads(ct.get(ct.LIST, meter)), meter)
+        note("Reading " + ", ".join(log.url.removeprefix("https://").strip("/") for log in logs))
+        return logs
+
+    count = len(watch.spotter.brands)
+    note(f"Watching for {count} brand{'s' if count != 1 else ''}. Ctrl+C stops.")
     until = time.time() + args.minutes * 60 if args.minutes else None
     said = time.time()
     alarms = 0
     try:
-        for alarm in watch.run(ct.follow(logs), until):
+        for alarm in watch.run(ct.follow(choose), until):
             if alarm:
                 alarms += 1
                 show(alarm, args.json)

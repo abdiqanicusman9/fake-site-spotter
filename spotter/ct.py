@@ -99,11 +99,6 @@ class Log:
     def __init__(self, url: str, meter: Meter | None = None, fetch: Callable[[str], tuple[int, bytes]] = web):
         self.url, self.meter, self.fetch = url, meter, fetch
 
-    @property
-    def name(self) -> str:
-        parts = self.url.split("/")
-        return parts[2].removeprefix("mon.").split(".")[0]
-
     def size(self) -> int:
         """How many full tiles there are."""
         return int(get(self.url + "checkpoint", self.meter, self.fetch).split(b"\n")[1]) // TILE
@@ -164,17 +159,31 @@ class Fresh:
         return out
 
 
-def follow(logs: list[Log], pause: float = 5, sleep: Callable[[float], None] = time.sleep) -> Iterator[Entry | None]:
-    """New entries for ever, from all logs in turn. None after every round, so the caller can do its housekeeping."""
-    position = {log.url: log.size() for log in logs}
-    while True:
-        for log in logs:
-            try:
-                size = log.size()
-                while position[log.url] < size:
-                    yield from log.tile(position[log.url])
-                    position[log.url] += 1
-            except OSError:
-                pass                                    # try again next round, nothing is skipped
-        yield None
-        sleep(pause)
+def follow(choose: Callable[[], list[Log]], pause: float = 5, sleep: Callable[[float], None] = time.sleep, workers: int = 4,
+           clock: Callable[[], float] = time.time) -> Iterator[Entry | None]:
+    """New entries for ever, from all logs in turn. None after every round, so the caller can do its housekeeping.
+
+    The right logs change over the year, so once a day it asks again which ones to read.
+    """
+    logs, position, chosen = [], {}, float("-inf")
+    with ThreadPoolExecutor(workers) as pool:
+        while True:
+            if clock() - chosen > 86400:
+                try:
+                    logs, chosen = choose(), clock()
+                except (OSError, ValueError):
+                    if not logs:
+                        raise
+                    chosen += 3600                      # keep the old ones and try again in an hour
+            for log in logs:
+                try:
+                    size = log.size()
+                    position.setdefault(log.url, size)
+                    while (here := position[log.url]) < size:
+                        for entries in pool.map(log.tile, range(here, min(size, here + workers * 2))):
+                            position[log.url] += 1
+                            yield from entries
+                except OSError:
+                    pass                                # try again next round, nothing is skipped
+            yield None
+            sleep(pause)

@@ -64,7 +64,7 @@ def test_each_name_once_and_memory_stays_limited():
 def test_following_a_log_misses_nothing():
     fake = FakeLog([[f"n{i}.example"] for i in range(256 * 3)])
     all_rows, fake.rows = fake.rows, fake.rows[:256]
-    stream = ct.follow([Log(URL, fetch=fake)], sleep=lambda s: None)
+    stream = ct.follow(lambda: [Log(URL, fetch=fake)], sleep=lambda s: None)
     assert next(stream) is None                         # what was there before is not repeated
     fake.rows = all_rows[:256 * 2 + 100]
     assert [e.names[0] for e in itertools.takewhile(lambda e: e, stream)] == [f"n{i}.example" for i in range(256, 512)]
@@ -72,6 +72,30 @@ def test_following_a_log_misses_nothing():
     assert next(stream) is None
     fake.rows = all_rows
     assert [e.names[0] for e in itertools.takewhile(lambda e: e, stream)] == [f"n{i}.example" for i in range(512, 768)]
+
+
+def test_following_changes_logs_once_a_day():
+    old, new, now, asked = FakeLog([["old.example"]] * 256), FakeLog([["new.example"]] * 256), [0.0], []
+    answers = [[Log(URL, fetch=old)], OSError("offline"), [Log(URL.replace("2027h1", "2027h2"), fetch=lambda url: new(url.replace("2027h2", "2027h1")))]]
+
+    def choose():
+        asked.append(now[0])
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    stream = ct.follow(choose, sleep=lambda s: now.__setitem__(0, now[0] + 1800), clock=lambda: now[0])
+    for _ in range(60):
+        assert next(stream) is None
+    assert len(asked) == 3 and asked[1] > 86400 and 3600 <= asked[2] - asked[1] <= 5400
+    new.rows = new.rows * 2
+    assert next(stream).names == ("new.example",)
+
+
+def test_no_logs_at_the_start_is_an_error():
+    with pytest.raises(OSError):
+        next(ct.follow(lambda: get(URL, fetch=lambda url: (404, b""))))
 
 
 def test_choosing_the_right_logs():

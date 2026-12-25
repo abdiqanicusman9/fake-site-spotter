@@ -93,7 +93,7 @@ def test_past_command(capsys, monkeypatch, warnings):
 def test_live_command_stops_in_time(capsys, monkeypatch):
     monkeypatch.setattr(ct, "get", lambda *a, **k: b"{}")
     monkeypatch.setattr(ct, "logs_for", lambda *a, **k: [ct.Log(URL)])
-    monkeypatch.setattr(ct, "follow", lambda logs: iter([Entry(1798200000, (FAKE,)), None, Entry(1798200001, ("late.example",))]))
+    monkeypatch.setattr(ct, "follow", lambda choose: iter(choose() and [Entry(1798200000, (FAKE,)), None, Entry(1798200001, ("late.example",))]))
     assert cli.main(["live", "--minutes", "-1"]) == 0
     out, err = capsys.readouterr()
     assert "Allegro" in out and "pl-oferta00000001[.]sbs" in out and "1 certificates, 1 different names, 1 alarms" in err
