@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fake-site-spotter"
+version = "0.1.0"
+description = "Finds website names that imitate a known company, minutes after they get a certificate"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{name = "Abdikani Osman"}]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+spotter = "spotter.cli:main"
+
+[tool.setuptools]
+packages = ["spotter"]
+
+[tool.setuptools.package-data]
+spotter = ["data/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]

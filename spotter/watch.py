@@ -1,6 +1,7 @@
-"""Turns a stream of certificates into alarms, one per registered domain."""
+"""Turns a stream of certificates into alarms, one per registered domain or campaign."""
 from __future__ import annotations
 
+import re
 import time
 from datetime import datetime, timezone
 from typing import Iterable, Iterator, NamedTuple
@@ -29,7 +30,7 @@ def defang(name: str) -> str:
 class Watch:
     def __init__(self, spotter: Spotter, fresh: Fresh | None = None):
         self.spotter, self.fresh = spotter, fresh or Fresh()
-        self.told: dict[str, int] = {}                  # registered domain -> alarms held back after the first
+        self.told: dict[str, int] = {}                  # domain or campaign -> alarms held back after the first
         self.names = self.certificates = 0
 
     def feed(self, entry: Entry) -> Iterator[Alarm]:
@@ -45,19 +46,30 @@ class Watch:
                 if domain not in best or verdict.score > best[domain].score:
                     best[domain] = verdict
         for domain, verdict in best.items():
-            if domain in self.told:
-                self.told[domain] += 1
+            key = self.campaign(domain, verdict)
+            if key in self.told:
+                self.told[key] += 1
             else:
                 if len(self.told) > 200_000:
                     self.told.clear()
-                self.told[domain] = 0
+                self.told[key] = 0
                 yield Alarm(entry.ts, domain, verdict)
+
+    def campaign(self, domain: str, verdict: Verdict) -> str:
+        """netflix-signin-update-payment on fifty rented servers is one story, not fifty."""
+        if self.spotter.table.split(domain).hosted:
+            return verdict.brand + " " + re.sub(r"\d+", "#", verdict.label)
+        return domain
+
+    @property
+    def repeats(self) -> int:
+        return sum(self.told.values())
 
     def run(self, entries: Iterable[Entry | None], until: float | None = None) -> Iterator[Alarm | None]:
         for entry in entries:
             if entry is None:
                 yield None
-                if until and time.time() > until:
+                if until and time.time() >= until:
                     return
             else:
                 yield from self.feed(entry)

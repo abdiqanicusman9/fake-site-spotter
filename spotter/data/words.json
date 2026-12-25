@@ -6,15 +6,15 @@
     "compte", "confirm", "confirmation", "confirmed", "connect", "connexion", "consegna", "contact", "conto", "courier", "csomag", "cuenta",
     "customs", "dane", "danger", "deliver", "departure", "encomenda", "entrega", "entregas", "envio", "envios", "espace", "factuur", "fee", "firma",
     "firmowa", "firmowe", "formularz", "help", "helpdesk", "helpline", "host", "id", "identity", "invoices", "jour", "karta", "klienci", "klient",
-    "konto", "kunde", "kunden", "kundenservice", "kup", "kurier", "kurierp", "kurierska", "levering", "lieferung", "livraison", "log", "login",
-    "logon", "logowanie", "mise", "mojakonto", "mypay", "notice", "notification", "notify", "objednavka", "odbierz", "offer", "offers", "ordre",
-    "pacco", "paczek", "pago", "pagos", "paiement", "paket", "pakete", "pakiet", "pakke", "paquete", "parcels", "password", "pay", "payout", "platba",
+    "konto", "kunde", "kunden", "kundenservice", "kup", "kurierp", "kurierska", "levering", "lieferung", "livraison", "log", "login", "logon",
+    "logowanie", "mise", "mojakonto", "mypay", "notice", "notification", "notify", "objednavka", "odbierz", "offer", "offers", "ordre", "pacco",
+    "paczek", "pago", "pagos", "paiement", "paket", "pakete", "pakiet", "pakke", "paquete", "parcels", "password", "pay", "payout", "platba",
     "podatki", "portal", "potwierdz", "potwierdzenie", "profile", "przelew", "przesylki", "qr", "rechnung", "recovery", "refund", "refunds",
     "register", "rejestracja", "reserve", "reset", "restore", "safe", "save", "secure", "secured", "securite", "security", "seguro", "seller",
     "sendung", "sendungen", "serwis", "sesja", "session", "shipping", "sicherheit", "sign", "signin", "signup", "spedizione", "sso", "suivi",
-    "support", "suspended", "tarifa", "tax", "terminal", "ticket", "tickets", "track", "tracking", "transaction", "transakcja", "transfer", "unlock",
-    "urgent", "usluga", "validate", "validation", "verifica", "verificatie", "verification", "verified", "verify", "voucher", "wallet", "warning",
-    "webmail", "weryfikacja", "wyplata", "zaplac", "zasilka", "zustellung", "zwrot", "zwroty"
+    "support", "suspended", "tarifa", "tax", "terminal", "ticket", "tickets", "track", "tracking", "transaction", "transfer", "unlock", "urgent",
+    "usluga", "validate", "validation", "verifica", "verificatie", "verification", "verified", "verify", "voucher", "wallet", "warning", "webmail",
+    "weryfikacja", "wyplata", "zaplac", "zasilka", "zustellung", "zwrot", "zwroty"
   ],
   "soft_bait": [
     "app", "bank", "banking", "best", "bonus", "buy", "card", "cards", "cash", "center", "centrum", "chat", "check", "customer", "customers", "deal",
@@ -24,11 +24,13 @@
     "update", "updates", "user", "vip", "win", "winner", "wyprzedaz"
   ],
   "order_words": [
-    "aukcja", "bilet", "bilety", "delivery", "dostawa", "dostawy", "faktura", "faktury", "invoice", "koszyk", "kupteraz", "lokalna", "lokalne",
-    "lokalnie", "odbior", "ofera", "oferia", "ofert", "oferta", "ofertan", "oferty", "ofeta", "ogioszenie", "oglaszenie", "ogloszczenie",
-    "ogloszenia", "ogloszenie", "ogloszezenie", "oglozszenie", "order", "orders", "paczka", "paczki", "paczzka", "parcel", "payment", "payments",
-    "platnosc", "platnosci", "podukty", "produkt", "produkty", "przedmiot", "przesylka", "rachunek", "reservation", "reservations", "rezerwacja",
-    "shipment", "sprzedam", "sprzedaz", "wysylka", "zahlung", "zakaz", "zakup", "zakupy", "zamowienia", "zamowienie"
+    "aukcja", "bilet", "bilety", "delivery", "dostarczamy", "dostawa", "dostawca", "dostawy", "faktur", "faktura", "faktury", "invoice", "koszyk",
+    "kupteraz", "kurier", "lokalna", "lokalne", "lokalnie", "odbior", "ofera", "oferia", "ofert", "oferta", "ofertan", "oferty", "ofeta",
+    "ogioszenie", "oglaszenie", "ogloszczenie", "ogloszenia", "ogloszenie", "ogloszezenie", "oglozszenie", "ogoszenia", "ogoszenie", "okazja",
+    "okazje", "order", "orders", "paczka", "paczki", "paczzka", "parcel", "payment", "payments", "platnosc", "platnosci", "podukty", "produkt",
+    "produkty", "przedmiot", "przesylka", "rachunek", "rachunki", "reservation", "reservations", "rezerwacja", "rezerwacje", "shipment", "sprzedam",
+    "sprzedaz", "transakcia", "transakcja", "transport", "tranzportujemy", "wysylka", "zahlung", "zakaz", "zakup", "zakupy", "zamow", "zamowienia",
+    "zamowienie"
   ],
   "filler": [
     "24", "247", "24h", "365", "and", "apps", "au", "australia", "austria", "az", "belgium", "bg", "big", "black", "bot", "ca", "canada", "ch",
@@ -37,10 +39,10 @@
     "gb", "germany", "get", "global", "go", "gold", "gov", "gr", "greece", "group", "hot", "hr", "hu", "hub", "hungary", "ie", "india",
     "international", "io", "ireland", "it", "italia", "italy", "japan", "jp", "kids", "kiosk", "land", "latvia", "life", "line", "lithuania", "live",
     "local", "lt", "lv", "mart", "max", "me", "mega", "mexico", "mini", "mobile", "mx", "my", "net", "netherlands", "new", "nl", "no", "norway",
-    "now", "nz", "one", "onl", "onls", "org", "our", "page", "pl", "plus", "poczta", "poland", "polska", "portugal", "premium", "pro", "pt", "quick",
-    "real", "ro", "romania", "ru", "season", "serbia", "sg", "si", "site", "sites", "sk", "slovakia", "slovenia", "sp", "spain", "special", "super",
-    "sweden", "switzerland", "today", "top", "tr", "trend", "turkey", "tv", "ua", "uk", "ukraine", "us", "usa", "web", "website", "week", "weekly",
-    "winter", "world", "www", "xmas", "xpress", "your", "zone"
+    "now", "nr", "numer", "nz", "one", "onl", "onls", "org", "our", "page", "pl", "plus", "poczta", "poland", "polska", "portugal", "premium", "pro",
+    "pt", "quick", "real", "ro", "romania", "ru", "season", "serbia", "sg", "si", "site", "sites", "sk", "slovakia", "slovenia", "sp", "spain",
+    "special", "super", "sweden", "switzerland", "today", "top", "tr", "trend", "turkey", "tv", "ua", "uk", "ukraine", "us", "usa", "web", "website",
+    "week", "weekly", "winter", "world", "www", "xmas", "xpress", "your", "zone"
   ],
   "cheap_suffixes": [
     "autos", "beer", "bond", "casa", "cfd", "click", "courses", "cyou", "digital", "eu.cc", "forum", "hair", "help", "lat", "live", "lol", "luxe",
@@ -49,11 +51,11 @@
   "normal_words": [
     "alegro", "aligro", "allegra", "amaron", "anpost", "applied", "ausport", "blockchair", "bmobile", "booklog", "booming", "citicbank", "commbank",
     "cooking", "coreos", "correo", "corteos", "dcloud", "ebooking", "eisgroup", "emobile", "energi", "energia", "energo", "energy", "energya",
-    "epochta", "finance", "gigroup", "gmobile", "goggle", "goodie", "hcloud", "hicloud", "imcloud", "imobile", "inbank", "inhost", "inkedin",
-    "intella", "interim", "interio", "interip", "interlab", "interlan", "interra", "interva", "kalama", "kiasma", "lacoste", "lapost", "laposta",
-    "ledgers", "lodger", "looking", "loteria", "minted", "mobile", "ncloud", "netfile", "netfilm", "obuwie", "ocloud", "paipai", "paypay", "pcloud",
-    "pochta", "qcloud", "revolt", "ritual", "sauron", "shoply", "sportify", "tamron", "telegra", "telegraf", "tresor", "ucloud", "vcloud", "vnpost",
-    "xcloud", "xmobile", "zcloud"
+    "epochta", "factbook", "finance", "gigroup", "gmobile", "goggle", "goodie", "hcloud", "hicloud", "imcloud", "imobile", "inbank", "inhost",
+    "inkedin", "intella", "interim", "interio", "interip", "interlab", "interlan", "interra", "interva", "irncloud", "jmobile", "kalama", "kiamax",
+    "kiasma", "lacoste", "lapost", "laposta", "ledgers", "lodger", "looking", "loteria", "minted", "mobile", "ncloud", "netfile", "netfilm", "obuwie",
+    "ocloud", "paipai", "paypay", "pcloud", "pochta", "qcloud", "revolt", "ritual", "sauron", "shoply", "sportify", "tamron", "telegra", "telegraf",
+    "tresor", "trevor", "ucloud", "vcloud", "vnpost", "xcloud", "xmobile", "zcloud"
   ],
   "about_words": [
     "agency", "aimbot", "alternative", "alternativen", "alternatives", "api", "blog", "bot", "bots", "calculator", "can", "certification", "cheat",

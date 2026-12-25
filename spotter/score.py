@@ -7,10 +7,11 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, field
+from functools import lru_cache
 from importlib.resources import files
 from pathlib import Path
 
-from .domains import Parts, Suffixes, plain, shape, suffixes, to_unicode
+from .domains import Parts, Suffixes, plain, shape, squeeze, suffixes, to_unicode
 
 ALARM = 60
 THROWAWAY = "(any shop)"                # built like a page for one fake order, without saying whose
@@ -32,6 +33,7 @@ class Verdict:
     brand: str
     score: int
     reasons: list[tuple[int, str]] = field(default_factory=list)
+    label: str = ""                     # the part of the name that gave it away
 
     @property
     def alarm(self) -> bool:
@@ -58,6 +60,8 @@ class Spotter:
         self.word: dict[str, Brand] = {}
         self.shapes: dict[str, tuple[Brand, str]] = {}
         self.typos: dict[str, tuple[Brand, str]] = {}
+        self.squeezed = {squeeze(shape(w)): (b, w) for b in brands for w in b.words if len(w) < 6}
+        self.order_shapes = {shape(w): w for w in self.order}
         self.owners = {d: b for b in brands for d in b.real}
         self.owners |= {w: b for b in brands for w in b.words if w in self.table.rules}     # .apple and .google are whole endings
         for b in brands:
@@ -65,13 +69,15 @@ class Spotter:
                 self.word[w] = b
                 self.shapes.setdefault(shape(w), (b, w))
         for w, b in self.word.items():
-            if len(w) >= 6:
+            if len(shape(w)) >= 6:
                 for typo in one_edit(shape(w)):
                     self.typos.setdefault(typo, (b, w))
         by_length = sorted(self.word, key=len, reverse=True)
         self.inside = re.compile("|".join(map(re.escape, by_length)))
         fronts = sorted((d for d in self.owners if "." in d), key=len, reverse=True)
         self.front = re.compile(r"(.*?)(?<![a-z0-9-])(" + "|".join(map(re.escape, fronts)) + r")(?=[.-])")
+
+        self.in_label = lru_cache(100_000)(self._in_label)     # www, mail and api come by all the time
 
     def owned(self, name: str) -> bool:
         labels = name.split(".")
@@ -87,7 +93,7 @@ class Spotter:
                     break
         return best[-1]
 
-    def in_label(self, label: str) -> tuple[Brand, int, str, list[str]] | None:
+    def _in_label(self, label: str) -> tuple[Brand, int, str, list[str]] | None:
         """The best sign of a brand inside one label, with the other words found next to it."""
         shown = to_unicode(label)
         text = plain(shown)
@@ -117,13 +123,15 @@ class Spotter:
             if token in self.normal:
                 continue
             look = shape(token)
-            swapped = sum(c.isdigit() for c in token)
-            if len(token) >= 4 and look in self.shapes and swapped * 3 <= len(token):
+            if len(token) >= 4 and look in self.shapes and sum(map(str.isdigit, token)) * 3 <= len(token):
                 b, w = self.shapes[look]
                 add(60 if len(w) > 4 else 45, b, f"“{token}” looks like {w} at a glance", rest)
             elif len(token) >= 6 and look in self.typos:
                 b, w = self.typos[look]
-                add(45, b, f"“{token}” is one letter away from {w}", rest)
+                add(35 if b.common else 45, b, f"“{token}” is one letter away from {w}", rest)
+            elif squeeze(look) in self.squeezed and len(token) == len(self.squeezed[squeeze(look)][1]) + 1:
+                b, w = self.squeezed[squeeze(look)]
+                add(45, b, f"“{token}” is {w} with a letter doubled", rest)
             for m in self.inside.finditer(token):
                 w, before, after = m.group(), token[:m.start()], token[m.end():]
                 if self.word[w].common and (before or len(w) < 4) or before and after and len(w) < 4:
@@ -133,8 +141,8 @@ class Spotter:
                     add(40, self.word[w], f"“{token}” is {w} with “{'” and “'.join(a + z)}” attached", rest + a + z)
                 elif len(w) >= 8:
                     add(35, self.word[w], f"“{token}” contains {w}", rest)
-                elif len(w) >= 6 and not before and not self.word[w].common:
-                    add(30, self.word[w], f"“{token}” starts with {w}", rest)
+                elif len(w) >= 6 and not (before and after) and not self.word[w].common:
+                    add(30, self.word[w], f"“{token}” {'ends' if before else 'starts'} with {w}", rest)
         if not found:
             return None
         points, brand, reason, rest = max(found, key=lambda f: (f[0], len(f[3])))
@@ -190,7 +198,7 @@ class Spotter:
             reasons.append((-30, f"{parts.main}.{parts.suffix} is one of the million most visited sites, so it isn't new"))
         if in_certificate > 40:
             reasons.append((-15, f"shares its certificate with {in_certificate - 1} other names"))
-        return Verdict(name, brand.name, max(0, min(100, sum(p for p, _ in reasons))), reasons)
+        return Verdict(name, brand.name, max(0, min(100, sum(p for p, _ in reasons))), reasons, where)
 
     def is_cheap(self, parts: Parts) -> bool:
         return parts.suffix in self.cheap or not parts.hosted and parts.suffix.rsplit(".", 1)[-1] in self.cheap
@@ -198,7 +206,11 @@ class Spotter:
     def baits(self, tokens: list[str], kind: set[str]) -> list[str]:
         out: list[str] = []
         for t in tokens:
-            t = t.strip("0123456789")
+            end = t.rstrip("0123456789")                # 0ferta712341: the zero belongs to the word, the rest doesn't
+            if kind is not self.soft and shape(end) in self.order_shapes:
+                out.append(self.order_shapes[shape(end)])
+                continue
+            t = end.lstrip("0123456789")
             pieces = [t] if t in kind else self.made_of(t) or ()
             out += [p for p in pieces if p in kind]
         return list(dict.fromkeys(out))
@@ -209,11 +221,14 @@ class Spotter:
             return None
         number = max(re.findall(r"\d+", parts.main), key=len, default="")
         words = self.baits(re.split(r"[-_]", plain(to_unicode(parts.main))), self.order)
-        if not words or len(number) < 4 or len(number) == 4 and number[:2] in ("19", "20"):
+        if words and len(number) >= 4 and not (len(number) == 4 and number[:2] in ("19", "20")):
+            first = "an order or offer word with a long number: " + ", ".join(words[:3]) + f" and {number}"
+        elif len(number) >= 8 and number == parts.main:
+            first = "the domain is nothing but a long number"
+        else:
             return None
-        reasons = [(35, "an order or offer word with a long number: " + ", ".join(words[:3]) + f" and {number}"),
-                   (25, f"ends in .{parts.suffix}, which fakes use far more than ordinary sites")]
-        return Verdict(name, THROWAWAY, 60, reasons)
+        reasons = [(35, first), (25, f"ends in .{parts.suffix}, which fakes use far more than ordinary sites")]
+        return Verdict(name, THROWAWAY, 60, reasons, parts.main)
 
 
 def load(path: str | Path | None = None) -> Spotter:

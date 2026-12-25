@@ -75,12 +75,17 @@ def plain(text: str) -> str:
     return "".join(c for c in text if not unicodedata.combining(c)).translate(TWINS).lower()
 
 
-SAME = str.maketrans({"i": "l", "1": "l", "0": "o", "5": "s", "3": "e", "4": "a"})
+SAME = str.maketrans({"i": "l", "1": "l", "0": "o", "5": "s", "3": "e", "4": "a", "q": "g"})
 
 
 def shape(text: str) -> str:
     """How a word looks at a glance. Words with the same shape are easy to mix up: allegro and aIIegro, amazon and arnazon."""
     return plain(text).translate(SAME).replace("rn", "m").replace("vv", "w")
+
+
+def squeeze(text: str) -> str:
+    """Doubled letters count once: ollx becomes olx."""
+    return "".join(c for i, c in enumerate(text) if not i or c != text[i - 1])
 
 
 @lru_cache(1)
